@@ -123,6 +123,7 @@ ARTICLE_GROUPS = [
     ("Programming", range(9, 16)),
     ("Data structures & algorithms", range(16, 24)),
     ("Working with Git", range(24, 28)),
+    ("Front-end development", range(28, 40)),
 ]
 
 

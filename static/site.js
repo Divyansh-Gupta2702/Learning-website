@@ -13,7 +13,6 @@
   let activeCategory = 'All notes';
   let helperHistory = [];
 
-  const categories = ['All notes', 'Foundations', 'The web', 'Programming', 'Data structures & algorithms', 'Working with Git'];
   const el = (tag, className, text) => {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -34,6 +33,7 @@
 
   function renderFilters() {
     filtersEl.replaceChildren();
+    const categories = ['All notes', ...new Set(articles.map(article => article.category))];
     for (const category of categories) {
       const button = el('button', `filter-button${category === activeCategory ? ' selected' : ''}`, category);
       button.type = 'button';
@@ -64,6 +64,12 @@
     }
     empty.hidden = shown.length !== 0;
     countEl.textContent = String(articles.length).padStart(2, '0');
+    document.querySelector('#hero-note-count').textContent = String(articles.length);
+    document.querySelector('#hero-topic-count').textContent = String(new Set(articles.map(article => article.category)).size);
+    const numbers = articles.map(article => article.number).filter(Number.isFinite);
+    document.querySelector('#hero-index').textContent = numbers.length
+      ? `${String(Math.min(...numbers)).padStart(2, '0')} — ${String(Math.max(...numbers)).padStart(2, '0')}`
+      : 'NO NOTES YET';
   }
 
   function renderArticle(article) {
@@ -149,7 +155,7 @@
       const copy = link.querySelector('.next-article-copy');
       copy.append(el('span', 'next-article-label', `UP NEXT  ·  NOTE ${String(next.number).padStart(2, '0')}`));
       copy.append(el('span', 'next-article-title', next.title));
-      copy.append(el('span', 'next-article-meta', `${next.category}  /  ${next.minutes} MIN READ`));
+      copy.append(el('span', 'next-article-meta', `${next.category}  /  CONTINUE READING`));
       link.addEventListener('click', event => { event.preventDefault(); navigateTo(next.slug); });
     } else {
       link.href = '/#library';
@@ -157,7 +163,7 @@
       const copy = link.querySelector('.next-article-copy');
       copy.append(el('span', 'next-article-label', 'END OF THE READING PATH'));
       copy.append(el('span', 'next-article-title', 'Return to the full library'));
-      copy.append(el('span', 'next-article-meta', 'BROWSE ALL 27 NOTES'));
+      copy.append(el('span', 'next-article-meta', `BROWSE ALL ${articles.length} NOTES`));
     }
     return link;
   }
@@ -345,6 +351,7 @@
   renderFilters();
   fetch('/api/articles').then(response => { if (!response.ok) throw new Error('Could not load the library.'); return response.json(); }).then(data => {
     articles = data.articles || [];
+    renderFilters();
     renderCards();
     const params = new URLSearchParams(location.search);
     const slug = params.get('article');
