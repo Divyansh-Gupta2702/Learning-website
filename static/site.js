@@ -4,6 +4,11 @@
   const search = document.querySelector('#search');
   const countEl = document.querySelector('#article-count');
   const empty = document.querySelector('#empty-state');
+  const homePage = document.querySelector('#home-page');
+  const articlePage = document.querySelector('#article-page');
+  const aboutPage = document.querySelector('#about-page');
+  const libraryNav = document.querySelector('#library-nav');
+  const aboutNav = document.querySelector('#about-nav');
   let articles = [];
   let activeCategory = 'All notes';
   let helperHistory = [];
@@ -23,6 +28,9 @@
   }
   setTheme(localStorage.getItem('fieldnotes-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
   document.querySelector('#theme-toggle').addEventListener('click', () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
+  libraryNav.addEventListener('click', event => { event.preventDefault(); showLibrary(); });
+  aboutNav.addEventListener('click', event => { event.preventDefault(); showAbout(); });
+  aboutPage.querySelectorAll('a[href="/#library"]').forEach(link => link.addEventListener('click', event => { event.preventDefault(); showLibrary(); }));
 
   function renderFilters() {
     filtersEl.replaceChildren();
@@ -59,11 +67,10 @@
   }
 
   function renderArticle(article) {
-    const main = document.querySelector('main');
     const view = el('section', 'article-view');
     const back = el('a', 'article-back', '←  Back to all notes');
     back.href = '/#library';
-    back.addEventListener('click', event => { event.preventDefault(); history.pushState({}, '', '/'); showLibrary(); document.querySelector('#library').scrollIntoView(); });
+    back.addEventListener('click', event => { event.preventDefault(); showLibrary(); });
     const cover = el('header', 'article-cover');
     cover.append(back, el('div', 'article-kicker', `${article.category.toUpperCase()}  /  FIELD NOTE ${String(article.number).padStart(2, '0')}`));
     cover.append(el('h1', 'article-title', article.title), el('p', 'article-deck', cleanDescription(article.description, article.title)));
@@ -117,7 +124,9 @@
     paper.append(pages);
     layout.append(contents, paper);
     view.append(layout, makeNextArticleCard(article));
-    main.replaceChildren(view);
+    homePage.hidden = true;
+    aboutPage.hidden = true;
+    articlePage.replaceChildren(view);
     document.querySelector('#reading-progress')?.remove();
     const progress = el('div', 'reading-progress');
     progress.id = 'reading-progress';
@@ -223,29 +232,54 @@
   }
   window.addEventListener('scroll', updateReadingProgress, {passive:true});
 
-  function showLibrary() {
-    window.location.reload();
+  function showLibrary(updateUrl = true) {
+    if (updateUrl) history.pushState({}, '', '/#library');
+    homePage.hidden = false;
+    aboutPage.hidden = true;
+    articlePage.replaceChildren();
+    document.querySelector('#reading-progress')?.remove();
+    libraryNav.classList.add('active');
+    aboutNav.classList.remove('active');
+    document.title = 'Fieldnotes — Learn how software works';
+    window.scrollTo({top:0,behavior:'instant'});
+    document.querySelector('#library').scrollIntoView({behavior:'smooth'});
+  }
+
+  function showAbout(updateUrl = true) {
+    if (updateUrl) history.pushState({}, '', '/?page=about');
+    homePage.hidden = true;
+    articlePage.replaceChildren();
+    aboutPage.hidden = false;
+    document.querySelector('#reading-progress')?.remove();
+    libraryNav.classList.remove('active');
+    aboutNav.classList.add('active');
+    document.title = 'About Fieldnotes';
+    window.scrollTo({top:0,behavior:'instant'});
   }
 
   async function navigateTo(slug, updateUrl = true) {
     const article = articles.find(item => item.slug === slug);
     if (!article) return;
     if (updateUrl) history.pushState({ slug }, '', `/?article=${encodeURIComponent(slug)}`);
-    document.querySelector('main').replaceChildren(el('div', 'not-found', 'Opening this note…'));
+    homePage.hidden = true;
+    aboutPage.hidden = true;
+    articlePage.replaceChildren(el('div', 'not-found', 'Opening this note…'));
     try {
       const response = await fetch(`/api/articles/${encodeURIComponent(slug)}`);
       if (!response.ok) throw new Error('Could not load this note.');
       const detail = await response.json();
       renderArticle({ ...article, ...detail });
     } catch (error) {
-      document.querySelector('main').replaceChildren(el('div', 'not-found', error.message));
+      articlePage.replaceChildren(el('div', 'not-found', error.message));
     }
   }
 
   window.addEventListener('popstate', () => {
-    const slug = new URLSearchParams(location.search).get('article');
+    const params = new URLSearchParams(location.search);
+    const slug = params.get('article');
     if (slug) navigateTo(slug, false);
-    else showLibrary();
+    else if (params.get('page') === 'about') showAbout(false);
+    else showLibrary(false);
   });
 
   search.addEventListener('input', renderCards);
@@ -312,7 +346,9 @@
   fetch('/api/articles').then(response => { if (!response.ok) throw new Error('Could not load the library.'); return response.json(); }).then(data => {
     articles = data.articles || [];
     renderCards();
-    const slug = new URLSearchParams(location.search).get('article');
+    const params = new URLSearchParams(location.search);
+    const slug = params.get('article');
     if (slug) navigateTo(slug, false);
+    else if (params.get('page') === 'about') showAbout(false);
   }).catch(error => { grid.replaceChildren(el('div', 'not-found', error.message)); });
 })();

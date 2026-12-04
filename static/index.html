@@ -6,16 +6,17 @@
   <meta name="theme-color" content="#f6f7f2">
   <meta name="description" content="A calm, clear library of practical guides to programming, the web, algorithms, and Git.">
   <title>Fieldnotes — Learn how software works</title>
-  <link rel="stylesheet" href="/static/site.css?v=4">
+  <link rel="stylesheet" href="/static/site.css?v=6">
 </head>
 <body>
   <header class="topbar">
     <a class="brand" href="/" aria-label="Fieldnotes home"><span class="brand-icon">f.</span><span>fieldnotes<span class="brand-period">.</span></span></a>
-    <nav class="top-nav" aria-label="Main navigation"><a class="active" href="#library">Library</a><a href="#about">About</a></nav>
+    <nav class="top-nav" aria-label="Main navigation"><a id="library-nav" class="active" href="/#library">Library</a><a id="about-nav" href="/?page=about">About</a></nav>
     <div class="top-actions"><span class="edition-label">A SMALL SCHOOL FOR SOFTWARE</span><button id="theme-toggle" class="icon-button" aria-label="Toggle dark mode" title="Toggle dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.1A8.7 8.7 0 0 1 8.9 3.8 8.7 8.7 0 1 0 20.2 15.1Z"/></svg></button><a class="chat-top" href="/chat">Open tutor <span>↗</span></a></div>
   </header>
   <main>
-    <section class="hero" id="about">
+  <div id="home-page">
+    <section class="hero" id="hero">
       <div class="hero-copy"><div class="eyebrow"><span class="eyebrow-line"></span>THE LEARNING LIBRARY</div><h1>Understand the<br><em>systems behind</em><br>the screen.</h1><p class="hero-intro">Clear, carefully structured guides to the ideas that power software — from your first line of code to the shape of the internet.</p><a class="hero-link" href="#library">Explore the library <span>↓</span></a></div>
       <div class="hero-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit orbit-three"></div><div class="orbit-dot dot-one"></div><div class="orbit-dot dot-two"></div><div class="orbit-dot dot-three"></div><div class="hero-center"><span class="hero-center-small">A FIELD GUIDE TO</span><span class="hero-center-big">how<br>software<br>works<span>.</span></span><span class="hero-center-foot">27 NOTES · 4 TOPICS</span></div><div class="art-caption">A better mental model<br>changes everything.</div></div>
       <div class="hero-bottom"><span>START ANYWHERE. FOLLOW YOUR CURIOSITY.</span><span class="hero-index">01 — 27</span></div>
@@ -27,6 +28,34 @@
       <div id="empty-state" class="empty-state" hidden>No notes match that search. Try another phrase.</div>
     </section>
     <section class="end-note"><div class="end-mark">f.</div><p>Learn a little. Understand a lot.</p><span>MADE FOR THE CURIOUS</span></section>
+  </div>
+  <div id="article-page"></div>
+  <section id="about-page" class="about-page" hidden aria-labelledby="about-title">
+    <div class="about-cover">
+      <a class="article-back" href="/#library">←  Back to the library</a>
+      <div class="eyebrow"><span class="eyebrow-line"></span>ABOUT FIELDNOTES</div>
+      <h1 id="about-title">About Fieldnotes</h1>
+      <p class="about-subtitle">Making technology easier to understand, <em>one idea at a time.</em></p>
+      <p class="about-lede">Technology is everywhere, but understanding how it actually works shouldn't be complicated.</p>
+    </div>
+    <div class="about-content">
+      <p><strong>Fieldnotes</strong> is a learning platform built for curious minds who want to understand the systems, concepts, and technologies behind the digital world.</p>
+      <p>We believe that learning software should go beyond memorising definitions or following tutorials. It should help you build a clear mental model of how things work and why they matter.</p>
+      <div class="about-divider"><span>01</span><span></span><span>THE FIELD GUIDE</span></div>
+      <h2>What you'll find here</h2>
+      <ul class="about-features">
+        <li><span class="about-feature-number">01</span><div><h3>Clear explanations</h3><p>Complex technical concepts broken down into simple, understandable lessons.</p></div></li>
+        <li><span class="about-feature-number">02</span><div><h3>Structured learning</h3><p>Carefully organised notes covering programming, computer science, software engineering, and the systems behind the internet.</p></div></li>
+        <li><span class="about-feature-number">03</span><div><h3>Learn at your own pace</h3><p>Explore topics in any order, follow your curiosity, and build knowledge step by step.</p></div></li>
+        <li><span class="about-feature-number">04</span><div><h3>AI-powered learning guide</h3><p>Ask questions, explore ideas, and get answers grounded in the learning library.</p></div></li>
+      </ul>
+      <div class="about-divider"><span>02</span><span></span><span>HOW WE LEARN</span></div>
+      <h2>Our philosophy</h2>
+      <p>We believe that a better understanding leads to better builders, better problem-solvers, and better ideas.</p>
+      <p>Whether you're taking your first steps into programming or exploring the deeper architecture of software, Fieldnotes gives you a place to learn, think, and grow.</p>
+      <div class="about-signoff"><p><strong>Start anywhere. Follow your curiosity. Understand a little more every day.</strong></p><em>Fieldnotes — Learn a little. Understand a lot.</em><a class="about-library-link" href="/#library">Explore the library <span>↗</span></a></div>
+    </div>
+  </section>
   </main>
   <footer><a class="brand footer-brand" href="/">fieldnotes<span class="brand-period">.</span></a><span>Thoughtful notes on the systems we use every day.</span><span>© FIELDNOTES LEARNING</span></footer>
 
@@ -37,6 +66,6 @@
     <form id="helper-form" class="helper-composer"><textarea id="helper-input" rows="1" placeholder="Ask about a topic…" aria-label="Ask the learning guide"></textarea><button id="helper-send" aria-label="Send question">↑</button></form>
     <div class="helper-foot"><span class="helper-status-dot"></span> GROUNDED IN YOUR READINGS <a href="/chat">Full tutor ↗</a></div>
   </aside>
-  <script src="/static/site.js?v=4" defer></script>
+  <script src="/static/site.js?v=6" defer></script>
 </body>
 </html>
