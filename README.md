@@ -1,6 +1,6 @@
 # Fieldnotes Learning Library
 
-A reading site for the 27 numbered programming PDFs in this folder, with a built-in question answering guide. It extracts the PDFs into readable, page-cited articles, filters them by topic, and provides light and dark themes. `AI Engineering.pdf` remains in the chatbot's retrieval collection but is intentionally excluded from the article library.
+A reading site for the numbered programming PDFs in `content/`, with a built-in question answering guide. It extracts the PDFs into readable, page-cited articles, filters them by topic, and provides light and dark themes. `AI Engineering.pdf`, when present in `content/`, is kept in the chatbot retrieval collection and excluded from the article library.
 
 ## Requirements
 
@@ -28,6 +28,6 @@ Open <http://127.0.0.1:8000> in a browser for the article library. The home page
 
 ## Configuration
 
-Set `PDF_DIR` to another folder if the PDFs are stored elsewhere. `GROQ_MODEL`, `CHUNK_WORDS`, `CHUNK_OVERLAP`, and `TOP_K` can also be changed in `.env`.
+PDFs are read from the `content/` folder by default. Set `PDF_DIR` to another folder if needed. `GROQ_MODEL`, `CHUNK_WORDS`, `CHUNK_OVERLAP`, and `TOP_K` can also be changed in `.env`.
 
 The retrieval step is local BM25 keyword search across all PDFs, including `AI Engineering.pdf`. The question and selected passages are sent to Groq's `openai/gpt-oss-120b` model to generate the answer. Use the source file and page references shown below each answer to check the supporting material.

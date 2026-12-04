@@ -19,7 +19,7 @@ from pypdf import PdfReader
 
 ROOT = Path(__file__).resolve().parent
 load_dotenv(ROOT / ".env")
-PDF_DIR = Path(os.getenv("PDF_DIR", str(ROOT)))
+PDF_DIR = Path(os.getenv("PDF_DIR", str(ROOT / "content")))
 CHUNK_WORDS = int(os.getenv("CHUNK_WORDS", "220"))
 CHUNK_OVERLAP = int(os.getenv("CHUNK_OVERLAP", "40"))
 TOP_K = int(os.getenv("TOP_K", "5"))
