@@ -24,7 +24,7 @@ Edit `.env` and replace `your_groq_api_key_here` with your Groq API key. Then st
 .\.venv\Scripts\python.exe -m uvicorn app:app --host 127.0.0.1 --port 8000
 ```
 
-Open <http://127.0.0.1:8000> in a browser for the article library. The home page lists article names only; PDF text is loaded when a reader opens an article. The floating “Ask the guide” button opens the integrated chatbot; `/chat` opens the full chatbot page. The PDFs are indexed for chatbot retrieval when the server starts. Restart it after adding or removing PDFs.
+Open <http://127.0.0.1:8000> in a browser for the article library. The home page lists article names only; PDF text is loaded when a reader opens an article. Use the floating “Ask the guide” button to open the integrated chatbot. The PDFs are indexed for chatbot retrieval when the server starts. Restart it after adding or removing PDFs.
 
 ## Configuration
 

@@ -117,11 +117,6 @@ def home() -> str:
     return (ROOT / "static" / "index.html").read_text(encoding="utf-8")
 
 
-@app.get("/chat", response_class=HTMLResponse)
-def chat_page() -> str:
-    return (ROOT / "static" / "chat.html").read_text(encoding="utf-8")
-
-
 ARTICLE_GROUPS = [
     ("Foundations", range(1, 5)),
     ("The web", range(5, 9)),
