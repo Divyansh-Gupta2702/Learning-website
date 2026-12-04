@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PDF Study Assistant</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <main class="shell">
+    <aside class="sidebar">
+      <div class="brand-mark">P</div>
+      <div>
+        <h1>PDF Study Assistant</h1>
+        <p class="muted">A tutor grounded in your documents</p>
+      </div>
+      <section class="library">
+        <h2>Your library</h2>
+        <div class="stat"><span class="status-dot"></span><span id="library-status">Loading PDFs…</span></div>
+        <p class="muted small">Answers include file and page references.</p>
+      </section>
+      <p class="sidebar-note">Ask about programming, networking, algorithms, Git, and the other topics in your PDFs.</p>
+    </aside>
+    <section class="main-panel">
+      <header class="topbar"><span>YOUR DOCUMENTS</span><span class="secure"><span class="status-dot"></span> Sources enabled</span></header>
+      <div id="chat" class="chat">
+        <div class="welcome" id="welcome">
+          <div class="eyebrow">LEARN FROM YOUR PDF LIBRARY</div>
+          <h2>What would you like to understand?</h2>
+          <p>Ask a question and I’ll look for the answer in your documents.</p>
+          <div class="suggestions">
+            <button>How does DNS help when I open a website?</button>
+            <button>What is the difference between a stack and a queue?</button>
+            <button>Explain Git branches in simple terms</button>
+          </div>
+        </div>
+      </div>
+      <form id="question-form" class="composer">
+        <textarea id="question" rows="1" placeholder="Ask a question about your PDFs…" aria-label="Your question" required></textarea>
+        <button id="send" type="submit" aria-label="Send question">↑</button>
+        <div class="composer-hint">Answers are grounded in the PDFs and may need verification.</div>
+      </form>
+    </section>
+  </main>
+  <script>
+    const chat = document.querySelector('#chat');
+    const welcome = document.querySelector('#welcome');
+    const form = document.querySelector('#question-form');
+    const input = document.querySelector('#question');
+    const send = document.querySelector('#send');
+    const history = [];
+
+    fetch('/api/status').then(r => r.json()).then(s => {
+      const el = document.querySelector('#library-status');
+      el.textContent = `${s.pdf_count} PDFs · ${s.chunk_count.toLocaleString()} passages indexed`;
+      if (!s.has_api_key) el.textContent += ' · API key needed';
+    }).catch(() => document.querySelector('#library-status').textContent = 'Could not load PDF status');
+
+    function addMessage(role, text, sources = []) {
+      const row = document.createElement('article');
+      row.className = `message ${role}`;
+      const label = document.createElement('div');
+      label.className = 'message-label';
+      label.textContent = role === 'user' ? 'YOU' : 'ASSISTANT';
+      const body = document.createElement('div');
+      body.className = 'message-body';
+      body.textContent = text;
+      row.append(label, body);
+      if (sources.length) {
+        const sourceBox = document.createElement('div');
+        sourceBox.className = 'sources';
+        const title = document.createElement('div');
+        title.className = 'sources-title';
+        title.textContent = 'SOURCES';
+        sourceBox.append(title);
+        for (const source of sources) {
+          const item = document.createElement('div');
+          item.className = 'source-item';
+          item.textContent = `${source.id} · ${source.file} · page ${source.page}`;
+          sourceBox.append(item);
+        }
+        row.append(sourceBox);
+      }
+      chat.append(row);
+      chat.scrollTop = chat.scrollHeight;
+      return row;
+    }
+
+    document.querySelectorAll('.suggestions button').forEach(button => {
+      button.addEventListener('click', () => { input.value = button.textContent; form.requestSubmit(); });
+    });
+    input.addEventListener('input', () => { input.style.height = 'auto'; input.style.height = `${Math.min(input.scrollHeight, 160)}px`; });
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      const question = input.value.trim();
+      if (!question || send.disabled) return;
+      welcome?.remove();
+      input.value = '';
+      input.style.height = 'auto';
+      addMessage('user', question);
+      const pending = addMessage('assistant', 'Searching your PDFs…');
+      send.disabled = true;
+      try {
+        const response = await fetch('/api/ask', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({question, history})
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.detail || 'Something went wrong.');
+        pending.querySelector('.message-body').textContent = data.answer;
+        if (data.sources.length) {
+          const box = document.createElement('div'); box.className = 'sources';
+          const title = document.createElement('div'); title.className = 'sources-title'; title.textContent = 'SOURCES'; box.append(title);
+          for (const source of data.sources) {
+            const item = document.createElement('div'); item.className = 'source-item';
+            item.textContent = `${source.id} · ${source.file} · page ${source.page}`; box.append(item);
+          }
+          pending.append(box);
+        }
+        history.push({role: 'user', content: question}, {role: 'assistant', content: data.answer});
+      } catch (error) {
+        pending.querySelector('.message-body').textContent = error.message;
+      } finally {
+        send.disabled = false; input.focus();
+      }
+    });
+  </script>
+</body>
+</html>

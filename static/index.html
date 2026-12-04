@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f2">
+  <meta name="description" content="A calm, clear library of practical guides to programming, the web, algorithms, and Git.">
+  <title>Fieldnotes — Learn how software works</title>
+  <link rel="stylesheet" href="/static/site.css?v=4">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Fieldnotes home"><span class="brand-icon">f.</span><span>fieldnotes<span class="brand-period">.</span></span></a>
+    <nav class="top-nav" aria-label="Main navigation"><a class="active" href="#library">Library</a><a href="#about">About</a></nav>
+    <div class="top-actions"><span class="edition-label">A SMALL SCHOOL FOR SOFTWARE</span><button id="theme-toggle" class="icon-button" aria-label="Toggle dark mode" title="Toggle dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.1A8.7 8.7 0 0 1 8.9 3.8 8.7 8.7 0 1 0 20.2 15.1Z"/></svg></button><a class="chat-top" href="/chat">Open tutor <span>↗</span></a></div>
+  </header>
+  <main>
+    <section class="hero" id="about">
+      <div class="hero-copy"><div class="eyebrow"><span class="eyebrow-line"></span>THE LEARNING LIBRARY</div><h1>Understand the<br><em>systems behind</em><br>the screen.</h1><p class="hero-intro">Clear, carefully structured guides to the ideas that power software — from your first line of code to the shape of the internet.</p><a class="hero-link" href="#library">Explore the library <span>↓</span></a></div>
+      <div class="hero-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit orbit-three"></div><div class="orbit-dot dot-one"></div><div class="orbit-dot dot-two"></div><div class="orbit-dot dot-three"></div><div class="hero-center"><span class="hero-center-small">A FIELD GUIDE TO</span><span class="hero-center-big">how<br>software<br>works<span>.</span></span><span class="hero-center-foot">27 NOTES · 4 TOPICS</span></div><div class="art-caption">A better mental model<br>changes everything.</div></div>
+      <div class="hero-bottom"><span>START ANYWHERE. FOLLOW YOUR CURIOSITY.</span><span class="hero-index">01 — 27</span></div>
+    </section>
+    <section id="library" class="library-section">
+      <div class="section-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span>THE LIBRARY</div><h2>Good ideas, <em>made clear.</em></h2><p class="section-subtitle">Short reads for building a lasting understanding.</p></div><div class="library-count"><span id="article-count">—</span><small>FIELD NOTES</small></div></div>
+      <div class="toolbar"><div id="filters" class="filters" aria-label="Filter by topic"></div><label class="search-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4 4"/></svg><input id="search" type="search" placeholder="Find a topic…" aria-label="Search articles"><kbd>⌘ K</kbd></label></div>
+      <div id="article-grid" class="article-list" aria-live="polite"><div class="loading-card">Loading the reading list<span>…</span></div></div>
+      <div id="empty-state" class="empty-state" hidden>No notes match that search. Try another phrase.</div>
+    </section>
+    <section class="end-note"><div class="end-mark">f.</div><p>Learn a little. Understand a lot.</p><span>MADE FOR THE CURIOUS</span></section>
+  </main>
+  <footer><a class="brand footer-brand" href="/">fieldnotes<span class="brand-period">.</span></a><span>Thoughtful notes on the systems we use every day.</span><span>© FIELDNOTES LEARNING</span></footer>
+
+  <button id="helper-launcher" class="helper-launcher" aria-label="Open learning assistant"><span class="launcher-spark">✳</span><span>Ask the guide</span><span class="launcher-arrow">↗</span></button>
+  <aside id="helper-panel" class="helper-panel" aria-label="Learning assistant" aria-hidden="true">
+    <div class="helper-head"><div class="helper-avatar">✳</div><div><strong>Your learning guide</strong><span>Answers from the reading library</span></div><button id="helper-close" class="icon-button close-helper" aria-label="Close assistant">×</button></div>
+    <div id="helper-messages" class="helper-messages"><div class="helper-welcome"><span class="welcome-spark">✳</span><strong>Curious about something?</strong><p>Ask a question about the notes. I’ll find relevant passages and show you where they came from.</p><div class="quick-prompts"><button>How does DNS work?</button><button>When would I use a hash table?</button></div></div></div>
+    <form id="helper-form" class="helper-composer"><textarea id="helper-input" rows="1" placeholder="Ask about a topic…" aria-label="Ask the learning guide"></textarea><button id="helper-send" aria-label="Send question">↑</button></form>
+    <div class="helper-foot"><span class="helper-status-dot"></span> GROUNDED IN YOUR READINGS <a href="/chat">Full tutor ↗</a></div>
+  </aside>
+  <script src="/static/site.js?v=4" defer></script>
+</body>
+</html>
