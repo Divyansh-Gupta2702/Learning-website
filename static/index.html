@@ -6,7 +6,9 @@
   <meta name="theme-color" content="#f6f7f2">
   <meta name="description" content="A calm, clear library of practical guides to programming, the web, algorithms, and Git.">
   <title>Fieldnotes — Learn how software works</title>
-  <link rel="stylesheet" href="/static/site.css?v=6">
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="stylesheet" href="/static/site.css?v=7">
+  <link rel="stylesheet" href="/static/enhancements.css?v=1">
 </head>
 <body>
   <header class="topbar">
@@ -21,9 +23,10 @@
       <div class="hero-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit orbit-three"></div><div class="orbit-dot dot-one"></div><div class="orbit-dot dot-two"></div><div class="orbit-dot dot-three"></div><div class="hero-center"><span class="hero-center-small">A FIELD GUIDE TO</span><span class="hero-center-big">how<br>software<br>works<span>.</span></span><span class="hero-center-foot"><span id="hero-note-count">—</span> NOTES · <span id="hero-topic-count">—</span> TOPICS</span></div><div class="art-caption">A better mental model<br>changes everything.</div></div>
       <div class="hero-bottom"><span>START ANYWHERE. FOLLOW YOUR CURIOSITY.</span><span class="hero-index" id="hero-index">—</span></div>
     </section>
+    <section class="paths-section" aria-labelledby="paths-title"><div class="eyebrow"><span class="eyebrow-line"></span>START WITH A PATH</div><h2 id="paths-title">A little structure, <em>a lot of momentum.</em></h2><div id="learning-paths" class="learning-paths"></div></section>
     <section id="library" class="library-section">
       <div class="section-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span>THE LIBRARY</div><h2>Good ideas, <em>made clear.</em></h2><p class="section-subtitle">Short reads for building a lasting understanding.</p></div><div class="library-count"><span id="article-count">—</span><small>FIELD NOTES</small></div></div>
-      <div class="toolbar"><div id="filters" class="filters" aria-label="Filter by topic"></div><label class="search-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4 4"/></svg><input id="search" type="search" placeholder="Find a topic…" aria-label="Search articles"><kbd>⌘ K</kbd></label></div>
+      <div class="toolbar"><div id="filters" class="filters" role="group" aria-label="Filter by topic"></div><label class="search-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4 4"/></svg><input id="search" type="search" placeholder="Find a topic…" aria-label="Search articles"><kbd>Ctrl/⌘ K</kbd></label></div>
       <div id="article-grid" class="article-list" aria-live="polite"><div class="loading-card">Loading the reading list<span>…</span></div></div>
       <div id="empty-state" class="empty-state" hidden>No notes match that search. Try another phrase.</div>
     </section>
@@ -61,11 +64,12 @@
 
   <button id="helper-launcher" class="helper-launcher" aria-label="Open learning assistant"><span class="launcher-spark">✳</span><span>Ask the guide</span><span class="launcher-arrow">↗</span></button>
   <aside id="helper-panel" class="helper-panel" aria-label="Learning assistant" aria-hidden="true">
-    <div class="helper-head"><div class="helper-avatar">✳</div><div><strong>Your learning guide</strong><span>Answers from the reading library</span></div><button id="helper-close" class="icon-button close-helper" aria-label="Close assistant">×</button></div>
-    <div id="helper-messages" class="helper-messages"><div class="helper-welcome"><span class="welcome-spark">✳</span><strong>Curious about something?</strong><p>Ask a question about the notes. I’ll find relevant passages and show you where they came from.</p><div class="quick-prompts"><button>How does DNS work?</button><button>When would I use a hash table?</button></div></div></div>
+    <div class="helper-head"><div class="helper-avatar">✳</div><div><strong>Your learning guide</strong><span>Answers from the reading library</span></div><button id="new-chat" class="chat-control" type="button">New chat</button><button id="helper-close" class="icon-button close-helper" aria-label="Close assistant">×</button></div>
+    <div class="learning-modes" aria-label="Choose a learning mode"><button type="button" data-mode="explain" aria-pressed="true">Explain</button><button type="button" data-mode="example" aria-pressed="false">Example</button><button type="button" data-mode="quiz" aria-pressed="false">Quiz me</button><button type="button" data-mode="summary" aria-pressed="false">Summarize</button></div>
+    <div id="helper-messages" class="helper-messages" role="log" aria-live="polite" aria-relevant="additions text"><div class="helper-welcome"><span class="welcome-spark">✳</span><strong>Curious about something?</strong><p>Ask a question about the notes. I’ll find relevant passages and show you where they came from.</p><div class="quick-prompts"><button>How does DNS work?</button><button>When would I use a hash table?</button></div></div></div>
     <form id="helper-form" class="helper-composer"><textarea id="helper-input" rows="1" placeholder="Ask about a topic…" aria-label="Ask the learning guide"></textarea><button id="helper-send" aria-label="Send question">↑</button></form>
     <div class="helper-foot"><span class="helper-status-dot"></span> GROUNDED IN YOUR READINGS</div>
   </aside>
-  <script src="/static/site.js?v=7" defer></script>
+  <script src="/static/site.js?v=9" defer></script>
 </body>
 </html>

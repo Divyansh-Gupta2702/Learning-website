@@ -4,6 +4,7 @@
   const search = document.querySelector('#search');
   const countEl = document.querySelector('#article-count');
   const empty = document.querySelector('#empty-state');
+  const pathsEl = document.querySelector('#learning-paths');
   const homePage = document.querySelector('#home-page');
   const articlePage = document.querySelector('#article-page');
   const aboutPage = document.querySelector('#about-page');
@@ -12,6 +13,9 @@
   let articles = [];
   let activeCategory = 'All notes';
   let helperHistory = [];
+  let helperMode = 'explain';
+  let searchTimer;
+  let searchMatches = null;
 
   const el = (tag, className, text) => {
     const node = document.createElement(tag);
@@ -37,6 +41,7 @@
     for (const category of categories) {
       const button = el('button', `filter-button${category === activeCategory ? ' selected' : ''}`, category);
       button.type = 'button';
+      button.setAttribute('aria-pressed', String(category === activeCategory));
       button.addEventListener('click', () => { activeCategory = category; renderFilters(); renderCards(); });
       filtersEl.append(button);
     }
@@ -46,7 +51,7 @@
     const term = search.value.trim().toLowerCase();
     const shown = articles.filter(article => {
       const categoryMatch = activeCategory === 'All notes' || article.category === activeCategory;
-      const searchMatch = !term || `${article.title} ${article.category}`.toLowerCase().includes(term);
+      const searchMatch = !term || (searchMatches ? searchMatches.has(article.slug) : `${article.title} ${article.category}`.toLowerCase().includes(term));
       return categoryMatch && searchMatch;
     });
     grid.replaceChildren();
@@ -86,6 +91,16 @@
     ask.type = 'button';
     ask.addEventListener('click', () => openHelper(`Help me understand “${article.title}”.`));
     cover.append(meta, ask);
+    const actions = el('div', 'reader-actions');
+    const bookmarks = new Set(JSON.parse(localStorage.getItem('fieldnotes-bookmarks') || '[]'));
+    const completed = new Set(JSON.parse(localStorage.getItem('fieldnotes-completed') || '[]'));
+    const bookmark = el('button', 'reader-toggle', bookmarks.has(article.slug) ? '★ Saved' : '☆ Save note');
+    bookmark.type = 'button'; bookmark.setAttribute('aria-pressed', String(bookmarks.has(article.slug)));
+    bookmark.addEventListener('click', () => { const set = new Set(JSON.parse(localStorage.getItem('fieldnotes-bookmarks') || '[]')); set.has(article.slug) ? set.delete(article.slug) : set.add(article.slug); localStorage.setItem('fieldnotes-bookmarks', JSON.stringify([...set])); bookmark.textContent = set.has(article.slug) ? '★ Saved' : '☆ Save note'; bookmark.setAttribute('aria-pressed', String(set.has(article.slug))); });
+    const done = el('button', 'reader-toggle', completed.has(article.slug) ? '✓ Completed' : 'Mark as complete');
+    done.type = 'button'; done.setAttribute('aria-pressed', String(completed.has(article.slug)));
+    done.addEventListener('click', () => { const set = new Set(JSON.parse(localStorage.getItem('fieldnotes-completed') || '[]')); set.has(article.slug) ? set.delete(article.slug) : set.add(article.slug); localStorage.setItem('fieldnotes-completed', JSON.stringify([...set])); done.textContent = set.has(article.slug) ? '✓ Completed' : 'Mark as complete'; done.setAttribute('aria-pressed', String(set.has(article.slug))); });
+    actions.append(bookmark, done); cover.append(actions);
     view.append(cover);
 
     const layout = el('div', 'reader-layout');
@@ -93,6 +108,10 @@
     contents.append(el('div', 'contents-label', 'IN THIS NOTE'));
     const contentsList = el('nav', 'contents-list');
     const pages = el('div', 'article-pages');
+    const savedProgress = Number(localStorage.getItem(`fieldnotes-place-${article.slug}`) || 0);
+    const keyIdeas = el('section', 'key-ideas');
+    keyIdeas.append(el('div', 'contents-label', 'KEY IDEA'), el('p', '', cleanDescription(article.description, article.title) || `A practical guide to ${article.title.toLowerCase()}.`));
+    pages.append(keyIdeas);
     let headingIndex = 0;
     for (const page of article.pages) {
       if (!page.text.trim()) continue;
@@ -129,7 +148,7 @@
     const paper = el('article', 'reader-paper');
     paper.append(pages);
     layout.append(contents, paper);
-    view.append(layout, makeNextArticleCard(article));
+    view.append(layout, makeRelatedArticles(article), makeNextArticleCard(article));
     homePage.hidden = true;
     aboutPage.hidden = true;
     articlePage.replaceChildren(view);
@@ -140,6 +159,31 @@
     document.body.append(progress);
     window.scrollTo({ top: 0, behavior: 'instant' });
     updateReadingProgress();
+    if (savedProgress > 0) requestAnimationFrame(() => window.scrollTo({top: savedProgress * Math.max(0, document.documentElement.scrollHeight - window.innerHeight), behavior:'instant'}));
+    window.addEventListener('scroll', () => { if (new URLSearchParams(location.search).get('article') === article.slug) { const max = document.documentElement.scrollHeight - innerHeight; if (max > 0) localStorage.setItem(`fieldnotes-place-${article.slug}`, String(Math.min(1, scrollY / max))); } }, {passive:true});
+  }
+
+  function makeRelatedArticles(article) {
+    const section = el('section', 'related-notes'); section.append(el('h2', '', 'Related notes'));
+    const related = articles.filter(item => item.slug !== article.slug && item.category === article.category).slice(0, 3);
+    for (const item of related) { const link = el('a', 'related-note', `${item.title} ↗`); link.href = `/?article=${encodeURIComponent(item.slug)}`; link.addEventListener('click', event => { event.preventDefault(); navigateTo(item.slug); }); section.append(link); }
+    if (!related.length) section.hidden = true;
+    return section;
+  }
+
+  function renderPaths() {
+    const definitions = [
+      ['Web foundations', 'Understand what happens between a URL and a rendered page.', [5,6,7,8,28,29,30,31]],
+      ['Programming foundations', 'Build a mental model of code, memory, functions, and errors.', [1,2,9,10,11,12,13,14]],
+      ['Algorithms & data', 'Learn how data structures and algorithmic choices shape programs.', [16,17,18,19,20,21,22,23]],
+    ];
+    pathsEl.replaceChildren();
+    for (const [title, description, numbers] of definitions) {
+      const path = el('article', 'path-card'); path.append(el('span', 'path-count', `${numbers.length} NOTES`), el('h3', '', title), el('p', '', description));
+      const links = el('div', 'path-links');
+      for (const number of numbers) { const item = articles.find(note => note.number === number); if (!item) continue; const link = el('a', '', `${String(number).padStart(2,'0')} · ${item.title}`); link.href = `/?article=${encodeURIComponent(item.slug)}`; link.addEventListener('click', event => { event.preventDefault(); navigateTo(item.slug); }); links.append(link); }
+      path.append(links); pathsEl.append(path);
+    }
   }
 
   function makeNextArticleCard(article) {
@@ -288,7 +332,11 @@
     else showLibrary(false);
   });
 
-  search.addEventListener('input', renderCards);
+  search.addEventListener('input', () => {
+    clearTimeout(searchTimer); searchMatches = null; renderCards();
+    const query = search.value.trim(); if (!query) return;
+    searchTimer = setTimeout(async () => { try { const response = await fetch(`/api/search?q=${encodeURIComponent(query)}`); const data = await response.json(); if (search.value.trim() === query) { searchMatches = new Set(data.slugs || []); renderCards(); } } catch { /* Keep local title/category matches available. */ } }, 220);
+  });
   document.addEventListener('keydown', event => {
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); search.focus(); }
     if (event.key === 'Escape') closeHelper();
@@ -304,26 +352,62 @@
     if (question) helperInput.value = question;
     helperInput.focus();
   }
-  function closeHelper() { panel.classList.remove('open'); panel.setAttribute('aria-hidden', 'true'); launcher.setAttribute('aria-expanded', 'false'); }
+  function closeHelper() { panel.classList.remove('open'); panel.setAttribute('aria-hidden', 'true'); launcher.setAttribute('aria-expanded', 'false'); launcher.focus(); }
+  launcher.setAttribute('aria-expanded', 'false'); launcher.setAttribute('aria-controls', 'helper-panel');
   launcher.addEventListener('click', () => panel.classList.contains('open') ? closeHelper() : openHelper());
   document.querySelector('#helper-close').addEventListener('click', closeHelper);
   document.querySelectorAll('.quick-prompts button').forEach(button => button.addEventListener('click', () => { helperInput.value = button.textContent; document.querySelector('#helper-form').requestSubmit(); }));
+  document.querySelectorAll('.learning-modes button').forEach(button => button.addEventListener('click', () => { helperMode = button.dataset.mode; document.querySelectorAll('.learning-modes button').forEach(item => item.setAttribute('aria-pressed', String(item === button))); }));
   helperInput.addEventListener('input', () => { helperInput.style.height = 'auto'; helperInput.style.height = `${Math.min(helperInput.scrollHeight, 110)}px`; });
 
-  function addHelperMessage(role, content, sources = []) {
+  function addHelperMessage(role, content, sources = [], options = {}) {
     document.querySelector('.helper-welcome')?.remove();
     const message = el('div', `helper-message ${role}`);
-    message.append(el('div', 'helper-role', role === 'user' ? 'YOU' : 'LEARNING GUIDE'), el('div', 'helper-text', content));
+    const textNode = el('div', 'helper-text');
+    if (role === 'assistant' && sources.length) {
+      const byId = new Map(sources.map(source => [source.id, source]));
+      const parts = content.split(/(\[S\d+\])/g);
+      for (const part of parts) {
+        const source = byId.get(part.slice(1, -1));
+        if (!source) { textNode.append(document.createTextNode(part)); continue; }
+        if (!source.slug) { textNode.append(document.createTextNode(part)); continue; }
+        const citation = el('a', 'inline-citation', part);
+        citation.href = `/?article=${encodeURIComponent(source.slug)}#page-${source.page}`;
+        citation.addEventListener('click', event => { if (!source.slug) return; event.preventDefault(); navigateTo(source.slug).then(() => document.getElementById(`page-${source.page}`)?.scrollIntoView({behavior:'smooth'})); });
+        textNode.append(citation);
+      }
+    } else textNode.textContent = content;
+    message.append(el('div', 'helper-role', role === 'user' ? 'YOU' : 'LEARNING GUIDE'), textNode);
     if (sources.length) {
       const sourceBox = el('div', 'helper-sources');
-      for (const source of sources) sourceBox.append(el('div', 'helper-source', `${source.id} · ${source.file} · page ${source.page}`));
+      for (const source of sources) {
+        const link = el('a', 'helper-source', `${source.id} · ${source.file} · page ${source.page}`);
+        link.href = source.slug ? `/?article=${encodeURIComponent(source.slug)}#page-${source.page}` : '#';
+        if (source.slug) link.addEventListener('click', event => { event.preventDefault(); navigateTo(source.slug).then(() => document.getElementById(`page-${source.page}`)?.scrollIntoView({behavior:'smooth'})); });
+        sourceBox.append(link);
+      }
+      const inspect = el('details', 'passage-inspector'); inspect.append(el('summary', '', 'View retrieved passages'));
+      for (const source of sources) inspect.append(el('blockquote', '', `${source.id} · ${source.file} · page ${source.page}\n${source.passage || ''}`));
+      sourceBox.append(inspect);
       message.append(sourceBox);
+    }
+    if (role === 'assistant' && options.feedback && options.supported !== false) {
+      const controls = el('div', 'feedback-controls', 'Was this answer helpful?');
+      for (const [label, helpful] of [['Yes', true], ['Not really', false]]) { const button = el('button', '', label); button.type = 'button'; button.addEventListener('click', async () => { try { const response = await fetch('/api/feedback', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({helpful, question:options.question || ''})}); if (!response.ok) throw new Error('Feedback could not be saved.'); controls.textContent = 'Thanks for the feedback.'; } catch { controls.textContent = 'Feedback could not be saved.'; } }); controls.append(button); }
+      message.append(controls);
     }
     helperMessages.append(message);
     helperMessages.scrollTop = helperMessages.scrollHeight;
     return message;
   }
 
+  function persistChat() {
+    const messages = [...helperMessages.querySelectorAll('.helper-message')].map(message => ({role:message.classList.contains('user') ? 'user' : 'assistant', text:message.querySelector('.helper-text')?.textContent || ''}));
+    localStorage.setItem('fieldnotes-chat', JSON.stringify({history:helperHistory, messages}));
+  }
+  const savedChat = JSON.parse(localStorage.getItem('fieldnotes-chat') || 'null');
+  if (savedChat?.messages?.length) { helperHistory = savedChat.history || []; helperMessages.replaceChildren(); savedChat.messages.forEach(message => addHelperMessage(message.role, message.text)); }
+  document.querySelector('#new-chat').addEventListener('click', () => { helperHistory = []; helperMessages.replaceChildren(); localStorage.removeItem('fieldnotes-chat'); const welcome = el('div','helper-welcome'); welcome.append(el('span','welcome-spark','✳'),el('strong','','Curious about something?'),el('p','','Ask a question about the notes. I’ll find relevant passages and show you where they came from.')); const prompts=el('div','quick-prompts'); for(const prompt of ['How does DNS work?','When would I use a hash table?']) { const button=el('button','',prompt); button.type='button'; button.addEventListener('click',()=>{helperInput.value=prompt;document.querySelector('#helper-form').requestSubmit();}); prompts.append(button); } welcome.append(prompts); helperMessages.append(welcome); });
   document.querySelector('#helper-form').addEventListener('submit', async event => {
     event.preventDefault();
     const question = helperInput.value.trim();
@@ -333,24 +417,22 @@
     const pending = addHelperMessage('assistant', 'Looking through the notes…');
     helperSend.disabled = true;
     try {
-      const response = await fetch('/api/ask', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({question, history: helperHistory}) });
+      const response = await fetch('/api/ask', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({question, history: helperHistory, mode:helperMode}) });
       const data = await response.json();
       if (!response.ok) throw new Error(data.detail || 'The guide could not answer just now.');
-      pending.querySelector('.helper-text').textContent = data.answer;
-      if (data.sources.length) {
-        const box = el('div', 'helper-sources');
-        for (const source of data.sources) box.append(el('div', 'helper-source', `${source.id} · ${source.file} · page ${source.page}`));
-        pending.append(box);
-      }
+      pending.remove();
+      addHelperMessage('assistant', data.answer, data.sources || [], {question, supported:data.supported !== false, feedback:true});
       helperHistory.push({role:'user',content:question},{role:'assistant',content:data.answer});
       helperHistory = helperHistory.slice(-8);
-    } catch (error) { pending.querySelector('.helper-text').textContent = error.message; }
+      persistChat();
+    } catch (error) { pending.querySelector('.helper-text').textContent = error.message; persistChat(); }
     finally { helperSend.disabled = false; helperInput.focus(); }
   });
 
   renderFilters();
   fetch('/api/articles').then(response => { if (!response.ok) throw new Error('Could not load the library.'); return response.json(); }).then(data => {
     articles = data.articles || [];
+    renderPaths();
     renderFilters();
     renderCards();
     const params = new URLSearchParams(location.search);
