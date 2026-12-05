@@ -26,7 +26,7 @@ Edit `.env` and replace `your_groq_api_key_here` with your Groq API key. Then st
 
 Open <http://127.0.0.1:8000> in a browser for the article library. The home page lists article names only; PDF text is loaded when a reader opens an article. Use the floating “Ask the guide” button to open the integrated chatbot. The PDFs are indexed for chatbot retrieval when the server starts. Restart it after adding or removing PDFs.
 
-The library includes curated learning paths, full-text PDF search, related notes, and reader actions (bookmarks, completion, and saved reading position) stored in the browser. The guide offers explain, example, quiz, and summary modes; answers show linked citations and expandable retrieved passages. Chat history is stored in browser local storage. Helpful/not helpful feedback is written locally to `feedback.jsonl` and excluded from version control.
+The library includes a home-page progress dashboard, curated learning paths, full-text PDF search, related notes, and reader actions (bookmarks, completion, and saved reading position) stored in the browser. The guide offers explain, example, quiz, and summary modes; answers show linked citations and expandable retrieved passages. Chat history is stored in browser local storage. Helpful/not helpful feedback is written locally to `feedback.jsonl` and excluded from version control.
 
 ## Configuration
 

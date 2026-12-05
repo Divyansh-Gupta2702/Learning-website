@@ -96,10 +96,10 @@
     const completed = new Set(JSON.parse(localStorage.getItem('fieldnotes-completed') || '[]'));
     const bookmark = el('button', 'reader-toggle', bookmarks.has(article.slug) ? '★ Saved' : '☆ Save note');
     bookmark.type = 'button'; bookmark.setAttribute('aria-pressed', String(bookmarks.has(article.slug)));
-    bookmark.addEventListener('click', () => { const set = new Set(JSON.parse(localStorage.getItem('fieldnotes-bookmarks') || '[]')); set.has(article.slug) ? set.delete(article.slug) : set.add(article.slug); localStorage.setItem('fieldnotes-bookmarks', JSON.stringify([...set])); bookmark.textContent = set.has(article.slug) ? '★ Saved' : '☆ Save note'; bookmark.setAttribute('aria-pressed', String(set.has(article.slug))); });
+    bookmark.addEventListener('click', () => { const set = new Set(JSON.parse(localStorage.getItem('fieldnotes-bookmarks') || '[]')); set.has(article.slug) ? set.delete(article.slug) : set.add(article.slug); localStorage.setItem('fieldnotes-bookmarks', JSON.stringify([...set])); bookmark.textContent = set.has(article.slug) ? '★ Saved' : '☆ Save note'; bookmark.setAttribute('aria-pressed', String(set.has(article.slug))); renderProgress(); });
     const done = el('button', 'reader-toggle', completed.has(article.slug) ? '✓ Completed' : 'Mark as complete');
     done.type = 'button'; done.setAttribute('aria-pressed', String(completed.has(article.slug)));
-    done.addEventListener('click', () => { const set = new Set(JSON.parse(localStorage.getItem('fieldnotes-completed') || '[]')); set.has(article.slug) ? set.delete(article.slug) : set.add(article.slug); localStorage.setItem('fieldnotes-completed', JSON.stringify([...set])); done.textContent = set.has(article.slug) ? '✓ Completed' : 'Mark as complete'; done.setAttribute('aria-pressed', String(set.has(article.slug))); });
+    done.addEventListener('click', () => { const set = new Set(JSON.parse(localStorage.getItem('fieldnotes-completed') || '[]')); set.has(article.slug) ? set.delete(article.slug) : set.add(article.slug); localStorage.setItem('fieldnotes-completed', JSON.stringify([...set])); done.textContent = set.has(article.slug) ? '✓ Completed' : 'Mark as complete'; done.setAttribute('aria-pressed', String(set.has(article.slug))); renderProgress(); });
     actions.append(bookmark, done); cover.append(actions);
     view.append(cover);
 
@@ -184,6 +184,44 @@
       for (const number of numbers) { const item = articles.find(note => note.number === number); if (!item) continue; const link = el('a', '', `${String(number).padStart(2,'0')} · ${item.title}`); link.href = `/?article=${encodeURIComponent(item.slug)}`; link.addEventListener('click', event => { event.preventDefault(); navigateTo(item.slug); }); links.append(link); }
       path.append(links); pathsEl.append(path);
     }
+  }
+
+  function renderProgress() {
+    if (!articles.length) return;
+    const completed = new Set(JSON.parse(localStorage.getItem('fieldnotes-completed') || '[]'));
+    const bookmarks = new Set(JSON.parse(localStorage.getItem('fieldnotes-bookmarks') || '[]'));
+    const reading = articles.map(article => ({...article, progress:Number(localStorage.getItem(`fieldnotes-place-${article.slug}`) || 0)}))
+      .filter(article => article.progress > 0.005 && !completed.has(article.slug))
+      .sort((a,b) => b.progress - a.progress);
+    const saved = articles.filter(article => bookmarks.has(article.slug));
+    const finished = articles.filter(article => completed.has(article.slug));
+    const percent = Math.round(completed.size / articles.length * 100);
+    document.querySelector('#progress-total').textContent = `${percent}%`;
+    document.querySelector('#progress-completed').textContent = `${completed.size}/${articles.length}`;
+    document.querySelector('#progress-reading').textContent = reading.length;
+    document.querySelector('#progress-saved').textContent = saved.length;
+    document.querySelector('#progress-caption').textContent = completed.size
+      ? `You’ve completed ${completed.size} of ${articles.length} notes. Keep going at your own pace.`
+      : 'Your reading progress is saved in this browser.';
+    const meter = document.querySelector('.progress-meter');
+    meter.setAttribute('aria-valuenow', String(percent));
+    document.querySelector('#progress-meter-fill').style.width = `${percent}%`;
+    const lists = document.querySelector('#progress-lists');
+    lists.replaceChildren();
+    const addGroup = (title, items, detail) => {
+      if (!items.length) return;
+      const group = el('section', 'progress-group'); group.append(el('h3', '', title));
+      for (const article of items.slice(0, 4)) {
+        const link = el('a', 'progress-item'); link.href = `/?article=${encodeURIComponent(article.slug)}`;
+        link.append(el('span', 'progress-item-title', article.title), el('span', 'progress-item-detail', detail(article)));
+        link.addEventListener('click', event => { event.preventDefault(); navigateTo(article.slug); }); group.append(link);
+      }
+      lists.append(group);
+    };
+    addGroup('Continue reading', reading, article => `${Math.round(article.progress * 100)}% read ↗`);
+    addGroup('Saved notes', saved, article => `${article.category} ↗`);
+    addGroup('Completed', finished.slice().reverse(), article => `${article.category} · Read again ↗`);
+    if (!lists.children.length) lists.append(el('p', 'progress-empty', 'Open a note, save one for later, or mark a note complete. Your progress will appear here when you come back.'));
   }
 
   function makeNextArticleCard(article) {
@@ -291,6 +329,7 @@
     libraryNav.classList.add('active');
     aboutNav.classList.remove('active');
     document.title = 'Fieldnotes — Learn how software works';
+    renderProgress();
     window.scrollTo({top:0,behavior:'instant'});
     document.querySelector('#library').scrollIntoView({behavior:'smooth'});
   }
@@ -433,6 +472,7 @@
   fetch('/api/articles').then(response => { if (!response.ok) throw new Error('Could not load the library.'); return response.json(); }).then(data => {
     articles = data.articles || [];
     renderPaths();
+    renderProgress();
     renderFilters();
     renderCards();
     const params = new URLSearchParams(location.search);
