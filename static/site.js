@@ -446,21 +446,21 @@
   }
   const savedChat = JSON.parse(localStorage.getItem('fieldnotes-chat') || 'null');
   if (savedChat?.messages?.length) { helperHistory = savedChat.history || []; helperMessages.replaceChildren(); savedChat.messages.forEach(message => addHelperMessage(message.role, message.text)); }
-  document.querySelector('#new-chat').addEventListener('click', () => { helperHistory = []; helperMessages.replaceChildren(); localStorage.removeItem('fieldnotes-chat'); const welcome = el('div','helper-welcome'); welcome.append(el('span','welcome-spark','✳'),el('strong','','Curious about something?'),el('p','','Ask a question about the notes. I’ll find relevant passages and show you where they came from.')); const prompts=el('div','quick-prompts'); for(const prompt of ['How does DNS work?','When would I use a hash table?']) { const button=el('button','',prompt); button.type='button'; button.addEventListener('click',()=>{helperInput.value=prompt;document.querySelector('#helper-form').requestSubmit();}); prompts.append(button); } welcome.append(prompts); helperMessages.append(welcome); });
+  document.querySelector('#new-chat').addEventListener('click', () => { helperHistory = []; helperMessages.replaceChildren(); localStorage.removeItem('fieldnotes-chat'); const welcome = el('div','helper-welcome'); welcome.append(el('span','welcome-spark','✳'),el('strong','','Curious about tech?'),el('p','','Ask about computer science, AI engineering, or related technology. I’ll explain clearly and use relevant notes when they help.')); const prompts=el('div','quick-prompts'); for(const prompt of ['How does DNS work?','When would I use a hash table?']) { const button=el('button','',prompt); button.type='button'; button.addEventListener('click',()=>{helperInput.value=prompt;document.querySelector('#helper-form').requestSubmit();}); prompts.append(button); } welcome.append(prompts); helperMessages.append(welcome); });
   document.querySelector('#helper-form').addEventListener('submit', async event => {
     event.preventDefault();
     const question = helperInput.value.trim();
     if (!question || helperSend.disabled) return;
     helperInput.value = ''; helperInput.style.height = 'auto';
     addHelperMessage('user', question);
-    const pending = addHelperMessage('assistant', 'Looking through the notes…');
+    const pending = addHelperMessage('assistant', 'Putting together a clear answer…');
     helperSend.disabled = true;
     try {
       const response = await fetch('/api/ask', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({question, history: helperHistory, mode:helperMode}) });
       const data = await response.json();
       if (!response.ok) throw new Error(data.detail || 'The guide could not answer just now.');
       pending.remove();
-      addHelperMessage('assistant', data.answer, data.sources || [], {question, supported:data.supported !== false, feedback:true});
+      addHelperMessage('assistant', data.answer, data.sources || [], {question, feedback:true});
       helperHistory.push({role:'user',content:question},{role:'assistant',content:data.answer});
       helperHistory = helperHistory.slice(-8);
       persistChat();

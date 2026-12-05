@@ -32,4 +32,4 @@ The library includes a home-page progress dashboard, curated learning paths, ful
 
 PDFs are read from the `content/` folder by default. Set `PDF_DIR` to another folder if needed. `GROQ_MODEL`, `CHUNK_WORDS`, `CHUNK_OVERLAP`, and `TOP_K` can also be changed in `.env`.
 
-The retrieval step is local BM25 keyword search across all PDFs, including `AI Engineering.pdf`. The question and selected passages are sent to Groq's `openai/gpt-oss-120b` model to generate the answer. Use the source file and page references shown below each answer to check the supporting material.
+The retrieval step is local BM25 keyword search across all PDFs, including `AI Engineering.pdf`. The question and any relevant passages are sent to Groq's `openai/gpt-oss-120b` model. The guide answers questions about computer science, AI engineering, and related technology fields, including topics beyond the library using general knowledge. It redirects unrelated questions and cites notes when they support an answer. Use the source file and page references shown below an answer to check note-based claims.
