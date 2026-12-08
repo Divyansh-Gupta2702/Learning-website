@@ -376,6 +376,12 @@
     const query = search.value.trim(); if (!query) return;
     searchTimer = setTimeout(async () => { try { const response = await fetch(`/api/search?q=${encodeURIComponent(query)}`); const data = await response.json(); if (search.value.trim() === query) { searchMatches = new Set(data.slugs || []); renderCards(); } } catch { /* Keep local title/category matches available. */ } }, 220);
   });
+  const searchShortcut = document.querySelector('#search-shortcut');
+  const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
+  searchShortcut.textContent = isMac ? '⌘ + K' : 'Ctrl + K';
+  searchShortcut.setAttribute('aria-label', isMac ? 'Keyboard shortcut: Command and K' : 'Keyboard shortcut: Control and K');
+  searchShortcut.title = 'Focus topic search';
+  search.title = isMac ? 'Press Command + K to search' : 'Press Ctrl + K to search';
   document.addEventListener('keydown', event => {
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); search.focus(); }
     if (event.key === 'Escape') closeHelper();
