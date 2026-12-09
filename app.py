@@ -136,18 +136,18 @@ ARTICLE_GROUPS = [
     ("Data structures & algorithms", range(16, 24)),
     ("Working with Git", range(24, 28)),
     ("Front-end development", range(28, 40)),
-    ("Back-end development", range(40, 48)),
+    ("Back-end development", range(40, 54)),
 ]
 
 
 def article_metadata(pdf_path: Path) -> dict[str, Any] | None:
     if pdf_path.name.lower() == "ai engineering.pdf":
         return None
-    match = re.match(r"^(\d+)_", pdf_path.stem)
+    match = re.match(r"^(\d+)[_-]", pdf_path.stem)
     if not match:
         return None
     number = int(match.group(1))
-    title = re.sub(r"^\d+_", "", pdf_path.stem).replace("_", " ")
+    title = re.sub(r"^\d+[_-]", "", pdf_path.stem).replace("_", " ").replace("-", " ")
     title = re.sub(r"\s+", " ", title).strip()
     category = next((name for name, numbers in ARTICLE_GROUPS if number in numbers), "Reading")
     slug = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
