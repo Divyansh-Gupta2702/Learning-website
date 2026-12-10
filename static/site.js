@@ -268,7 +268,7 @@
     const titleWords = title.toLowerCase().match(/[a-z0-9]+/g) || [];
     const lines = rawText.replace(/\r/g, '').split('\n').map(line => line.replace(/[\t ]+/g, ' ').trim()).filter(Boolean);
     const clean = lines.filter(line => {
-      if (/^page\s+\d+\s+of\s+\d+$/i.test(line)) return false;
+      if (/^(?:page\s+\d+\s+of\s+\d+|\d+\s*\/\s*\d+)$/i.test(line)) return false;
       if (/\b\d+\s*min(?:ute)?s?\s+read\b/i.test(line)) return false;
       const lineWords = line.toLowerCase().match(/[a-z0-9]+/g) || [];
       const overlap = lineWords.filter(word => titleWords.includes(word)).length;

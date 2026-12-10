@@ -39,6 +39,15 @@ def words(text: str) -> list[str]:
     return re.findall(r"[a-z0-9]+(?:'[a-z0-9]+)?", text.lower())
 
 
+def clean_page_text(text: str) -> str:
+    lines = (text or "").replace("\r", "").splitlines()
+    while lines and not lines[-1].strip():
+        lines.pop()
+    if lines and re.fullmatch(r"(?:Page\s+\d+\s+of\s+\d+|\d+\s*/\s*\d+)", lines[-1].strip(), re.I):
+        lines.pop()
+    return "\n".join(lines).strip()
+
+
 @dataclass
 class Chunk:
     text: str
@@ -54,7 +63,7 @@ def build_index() -> tuple[list[Chunk], dict[str, int], float]:
         try:
             reader = PdfReader(str(pdf_path))
             for page_number, page in enumerate(reader.pages, start=1):
-                text = re.sub(r"\s+", " ", page.extract_text() or "").strip()
+                text = re.sub(r"\s+", " ", clean_page_text(page.extract_text() or "")).strip()
                 page_words = text.split()
                 if not page_words:
                     continue
@@ -195,7 +204,7 @@ def article(slug: str) -> dict[str, Any]:
             continue
         try:
             reader = PdfReader(str(pdf_path))
-            page_texts = [(page.extract_text() or "").strip() for page in reader.pages]
+            page_texts = [clean_page_text(page.extract_text() or "") for page in reader.pages]
             pages = [
                 {"page": page_number, "text": text}
                 for page_number, text in enumerate(page_texts, start=1)
