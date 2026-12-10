@@ -138,6 +138,7 @@ ARTICLE_GROUPS = [
     ("Front-end development", range(28, 40)),
     ("Back-end development", range(40, 48)),
     ("APIs", range(48, 54)),
+    ("Databases", range(54, 62)),
 ]
 
 
