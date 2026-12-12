@@ -148,6 +148,9 @@ ARTICLE_GROUPS = [
     ("Back-end development", range(40, 48)),
     ("APIs", range(48, 54)),
     ("Databases", range(54, 62)),
+    ("Software design and architecture", range(62, 68)),
+    ("System design basics", range(68, 76)),
+    ("Testing and quality", range(76, 82)),
 ]
 
 
