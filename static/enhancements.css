@@ -14,5 +14,5 @@
 @media(max-width:750px){.learning-paths{grid-template-columns:1fr}.path-card>p{min-height:unset}.paths-section{padding:6px 18px 55px}}
 @media(max-width:750px){.progress-section{padding:48px 18px 30px}.progress-lists{grid-template-columns:1fr}.progress-stats{gap:7px}.progress-stats>div{display:flex;flex-direction:column;gap:4px;padding:10px}.progress-stats span{font-size:7px}.progress-total{font-size:27px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
-.article-diagrams{display:flex;flex-direction:column;gap:14px;margin:12px 0 22px}
-.article-diagram{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
+.article-diagrams{display:flex;flex-direction:column;align-items:flex-start;gap:14px;margin:12px 0 22px}
+.article-diagram{display:block;width:auto;max-width:min(100%,540px);max-height:360px;height:auto;object-fit:contain;border:1px solid var(--line);border-radius:8px;background:#fff}
