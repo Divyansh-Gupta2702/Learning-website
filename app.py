@@ -154,7 +154,7 @@ ARTICLE_GROUPS = [
     ("Security fundamentals", range(82, 86)),
     ("DevOps and deployment concepts", range(86, 92)),
     ("Professional skills", range(92, 97)),
-    ("AI-era fundamentals", range(97, 101))
+    ("AI-era fundamentals", range(97, 101)),
 ]
 
 
@@ -180,6 +180,7 @@ def articles() -> dict[str, Any]:
         if metadata is None:
             continue
         result.append(metadata)
+    result.sort(key=lambda item: item["number"])
     return {"articles": result, "count": len(result)}
 
 
