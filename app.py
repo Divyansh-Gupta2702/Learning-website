@@ -151,6 +151,10 @@ ARTICLE_GROUPS = [
     ("Software design and architecture", range(62, 68)),
     ("System design basics", range(68, 76)),
     ("Testing and quality", range(76, 82)),
+    ("Security fundamentals", range(82, 86)),
+    ("DevOps and deployment concepts", range(86, 92)),
+    ("Professional skills", range(92, 97)),
+    ("AI-era fundamentals", range(97, 101))
 ]
 
 
