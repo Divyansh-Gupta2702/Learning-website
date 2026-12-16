@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import math
 import json
+import mimetypes
 import os
 import re
 from collections import Counter
@@ -11,7 +12,7 @@ from typing import Any
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.responses import FileResponse, HTMLResponse, Response
 from fastapi.staticfiles import StaticFiles
 from groq import Groq
 from pydantic import BaseModel, Field
@@ -204,44 +205,80 @@ def search_articles(q: str = "") -> dict[str, Any]:
     return {"slugs": [slug for slug, _ in sorted(ranked.items(), key=lambda pair: pair[1], reverse=True)]}
 
 
-@app.get("/api/articles/{slug}")
-def article(slug: str) -> dict[str, Any]:
+def find_article_pdf(slug: str) -> tuple[Path, dict[str, Any]] | None:
     for pdf_path in sorted(PDF_DIR.glob("*.pdf")):
         metadata = article_metadata(pdf_path)
-        if metadata is None or metadata["slug"] != slug:
+        if metadata is not None and metadata["slug"] == slug:
+            return pdf_path, metadata
+    return None
+
+
+@app.get("/api/articles/{slug}")
+def article(slug: str) -> dict[str, Any]:
+    found = find_article_pdf(slug)
+    if found is None:
+        raise HTTPException(404, "Article not found")
+    pdf_path, metadata = found
+    try:
+        reader = PdfReader(str(pdf_path))
+        page_texts = [clean_page_text(page.extract_text() or "") for page in reader.pages]
+        pages = [
+            {
+                "page": page_number,
+                "text": text,
+                "images": [
+                    f"/api/articles/{slug}/pages/{page_number}/images/{img_index}"
+                    for img_index in range(len(page.images))
+                ],
+            }
+            for page_number, (page, text) in enumerate(zip(reader.pages, page_texts), start=1)
+        ]
+    except Exception as exc:
+        raise HTTPException(500, f"Could not read this article: {exc}") from exc
+    title_words = set(words(metadata["title"]))
+    description_lines = []
+    for line in (page_texts[0] if page_texts else "").splitlines():
+        line = re.sub(r"\s+", " ", line).strip()
+        line_words = words(line)
+        if not line or re.search(r"\b\d+\s*min(?:ute)?s?\s+read\b", line, re.I):
             continue
-        try:
-            reader = PdfReader(str(pdf_path))
-            page_texts = [clean_page_text(page.extract_text() or "") for page in reader.pages]
-            pages = [
-                {"page": page_number, "text": text}
-                for page_number, text in enumerate(page_texts, start=1)
-            ]
-        except Exception as exc:
-            raise HTTPException(500, f"Could not read this article: {exc}") from exc
-        title_words = set(words(metadata["title"]))
-        description_lines = []
-        for line in (page_texts[0] if page_texts else "").splitlines():
-            line = re.sub(r"\s+", " ", line).strip()
-            line_words = words(line)
-            if not line or re.search(r"\b\d+\s*min(?:ute)?s?\s+read\b", line, re.I):
-                continue
-            overlap = sum(word in title_words for word in line_words)
-            if len(line_words) >= 2 and overlap >= 2 and overlap / len(line_words) > 0.72:
-                continue
-            description_lines.append(line)
-        intro = " ".join(description_lines)
-        sentences = re.split(r"(?<=[.!?])\s+", intro)
-        description = " ".join(sentences[:2]).strip() or "A practical guide from the learning library."
-        word_count = sum(len(text.split()) for text in page_texts)
-        return {
-            **metadata,
-            "description": description,
-            "minutes": max(3, round(word_count / 210)),
-            "pages": pages,
-            "page_count": len(pages),
-        }
-    raise HTTPException(404, "Article not found")
+        overlap = sum(word in title_words for word in line_words)
+        if len(line_words) >= 2 and overlap >= 2 and overlap / len(line_words) > 0.72:
+            continue
+        description_lines.append(line)
+    intro = " ".join(description_lines)
+    sentences = re.split(r"(?<=[.!?])\s+", intro)
+    description = " ".join(sentences[:2]).strip() or "A practical guide from the learning library."
+    word_count = sum(len(text.split()) for text in page_texts)
+    return {
+        **metadata,
+        "description": description,
+        "minutes": max(3, round(word_count / 210)),
+        "pages": pages,
+        "page_count": len(pages),
+    }
+
+
+@app.get("/api/articles/{slug}/pages/{page_number}/images/{image_index}")
+def article_page_image(slug: str, page_number: int, image_index: int) -> Response:
+    found = find_article_pdf(slug)
+    if found is None:
+        raise HTTPException(404, "Article not found")
+    pdf_path, _ = found
+    try:
+        reader = PdfReader(str(pdf_path))
+        if page_number < 1 or page_number > len(reader.pages):
+            raise HTTPException(404, "Page not found")
+        images = reader.pages[page_number - 1].images
+        if image_index < 0 or image_index >= len(images):
+            raise HTTPException(404, "Image not found")
+        image = images[image_index]
+        media_type = mimetypes.guess_type(image.name)[0] or "image/png"
+        return Response(content=image.data, media_type=media_type)
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(500, f"Could not read image: {exc}") from exc
 
 
 @app.get("/api/status")

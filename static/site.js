@@ -84,7 +84,7 @@
     back.addEventListener('click', event => { event.preventDefault(); showLibrary(); });
     const cover = el('header', 'article-cover');
     cover.append(back, el('div', 'article-kicker', `${article.category.toUpperCase()}  /  FIELD NOTE ${String(article.number).padStart(2, '0')}`));
-    cover.append(el('h1', 'article-title', article.title), el('p', 'article-deck', cleanDescription(article.description, article.title)));
+    cover.append(el('h1', 'article-title', article.title));
     const meta = el('div', 'article-meta');
     meta.append(el('span', '', `${article.minutes} MIN READ`), el('span', 'meta-separator', '·'), el('span', '', `${article.page_count} PAGES`), el('span', 'meta-separator', '·'), el('span', '', 'A FIELDNOTES GUIDE'));
     const ask = el('button', 'article-action', 'Discuss this note with the guide  ↗');
@@ -109,17 +109,26 @@
     const contentsList = el('nav', 'contents-list');
     const pages = el('div', 'article-pages');
     const savedProgress = Number(localStorage.getItem(`fieldnotes-place-${article.slug}`) || 0);
-    const keyIdeas = el('section', 'key-ideas');
-    keyIdeas.append(el('div', 'contents-label', 'KEY IDEA'), el('p', '', cleanDescription(article.description, article.title) || `A practical guide to ${article.title.toLowerCase()}.`));
-    pages.append(keyIdeas);
     let headingIndex = 0;
     for (const page of article.pages) {
-      if (!page.text.trim()) continue;
-      const blocks = parsePageBlocks(page.text, article.title);
-      if (!blocks.length) continue;
+      const pageImages = Array.isArray(page.images) ? page.images : [];
+      if (!page.text.trim() && !pageImages.length) continue;
+      const blocks = page.text.trim() ? parsePageBlocks(page.text, article.title) : [];
+      if (!blocks.length && !pageImages.length) continue;
       const section = el('section', 'article-page');
       section.id = `page-${page.page}`;
       section.append(el('span', 'article-page-number', `P. ${String(page.page).padStart(2, '0')}`));
+      if (pageImages.length) {
+        const diagrams = el('div', 'article-diagrams');
+        pageImages.forEach((src, index) => {
+          const img = el('img', 'article-diagram');
+          img.src = src;
+          img.alt = `${article.title} — page ${page.page} diagram ${index + 1}`;
+          img.loading = 'lazy';
+          diagrams.append(img);
+        });
+        section.append(diagrams);
+      }
       for (const block of blocks) {
         if (block.type === 'heading') {
           const heading = el('h2', `reader-heading${/big idea/i.test(block.text) ? ' reader-heading-idea' : ''}`, block.text);
